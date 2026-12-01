@@ -34,13 +34,21 @@
     #message { min-height: 20px; margin-top: 18px; font-size: 13px; color: #a1a1aa; }
     #message.success { color: #86efac; }
     #message.error { color: #fca5a5; }
+    .reward {
+      display: none; margin: 22px auto 0; padding: 12px 20px;
+      width: fit-content; border-radius: 999px; background: #5865f2;
+      color: #fff; text-decoration: none; font-size: 14px; font-weight: 650;
+      transition: transform .15s, background .15s;
+    }
+    .reward:hover { transform: translateY(-1px); background: #4752c4; }
+    .reward.visible { display: inline-block; }
     @media (max-width: 380px) { .inputs { gap: 7px; } .digit { width: 58px; height: 66px; font-size: 32px; } }
   </style>
 </head>
 <body>
   <main class="panel">
     <h1>Enter verification code</h1>
-    <p>Type the 4-digit code to continue.</p>
+    <p>Good luck.</p>
     <div class="inputs" aria-label="Four-digit verification code">
       <input class="digit" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
       <input class="digit" inputmode="numeric" maxlength="1" aria-label="Digit 2">
@@ -51,11 +59,19 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
     </button>
     <div id="message" role="status" aria-live="polite"></div>
+    <a
+      class="reward"
+      id="reward"
+      href="https://discord.com/billing/promotions/9Wvxw9HgKZQhKkXAAKNGBv2V"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Claim your reward</a>
   </main>
   <script>
     const fields = [...document.querySelectorAll(".digit")];
     const message = document.getElementById("message");
     const button = document.getElementById("verify");
+    const reward = document.getElementById("reward");
 
     fields.forEach((field, index) => {
       field.addEventListener("input", () => {
@@ -63,6 +79,7 @@
         if (field.value && index < fields.length - 1) fields[index + 1].focus();
         message.textContent = "";
         message.className = "";
+        reward.classList.remove("visible");
       });
       field.addEventListener("keydown", event => {
         if (event.key === "Backspace" && !field.value && index > 0) fields[index - 1].focus();
@@ -95,8 +112,9 @@
         });
         const result = await response.json();
         if (response.ok && result.valid) {
-          message.textContent = "Code verified successfully!";
+          message.textContent = "Code verified successfully! Your reward is ready.";
           message.className = "success";
+          reward.classList.add("visible");
         } else {
           message.textContent = "Incorrect code. Try again.";
           message.className = "error";
